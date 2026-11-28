@@ -18,3 +18,33 @@ jobs:
         run: swift test
       - name: Bundle app
         run: scripts/bundle.sh
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Swift
+        uses: compnerd/gha-setup-swift@main
+        with:
+          branch: swift-6.4.3-release
+          tag: 6.4.3-RELEASE
+      - name: Toolchain
+        run: swift --version
+      - name: Build
+        run: swift build
+      - name: Test
+        run: swift test
+      - name: Package
+        run: scripts/package-windows.ps1
+      - name: Smoke test (packaged app starts and keeps running)
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/DesktopSheep-windows/DesktopSheep.exe -ArgumentList '--count', '3' -PassThru
+          Start-Sleep -Seconds 8
+          if ($p.HasExited) { throw "DesktopSheep exited early with code $($p.ExitCode)" }
+          Write-Host "Still running after 8 s (pid $($p.Id))"
+          Stop-Process -Id $p.Id
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DesktopSheep-windows
+          path: dist/DesktopSheep-windows

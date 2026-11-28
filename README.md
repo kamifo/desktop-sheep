@@ -59,6 +59,36 @@ window it was standing on moves or closes. Pick it up with the mouse and drop or
 - `Sources/ArtLab` – `swift run ArtLab` renders preview sheets into `docs/previews`, including
   an alternative smooth vector style (Core Graphics) drawn from the same rig.
 
+## Windows
+
+The same pets run on Windows 10 and 11. `Sources/SheepCore` is shared unchanged; on Windows,
+`Package.swift` builds the `DesktopSheep` executable from `Sources/DesktopSheepWin`, a Win32
+shell written in Swift against `WinSDK`:
+
+- One per-pixel-alpha layered window per pet (`UpdateLayeredWindow`), always on top, hidden
+  from the taskbar and Alt+Tab, and click-through except on the pet itself.
+- A sheep icon in the notification area (taskbar tray) with the same menu as the macOS menu-bar
+  item; double-click it for Settings. Right-click a pet to change its animal.
+- Pets walk on the taskbar edge and on top of normal app windows (found with `EnumWindows`,
+  skipping minimized, cloaked and tool windows, using the visible DWM frame). With the taskbar
+  docked at the top of a display, it stands in for the macOS menu bar and pets may nap on it.
+- **Alt-click anywhere** drops a treat (Option-click on macOS).
+- **Launch at Login** writes the per-user `Run` registry key; settings are saved as JSON in
+  `%APPDATA%\DesktopSheep\settings.json`. Sounds play through `PlaySound`, one at a time.
+- Per-monitor DPI aware; the art is scaled by whole pixels so it stays crisp.
+
+Building needs the [Swift toolchain for Windows](https://www.swift.org/install/windows/) and the
+Visual Studio Build Tools (C++ workload with a Windows SDK):
+
+```powershell
+swift build -c release
+swift test
+swift run DesktopSheep
+```
+
+`scripts/package-windows.ps1` builds a release and collects `DesktopSheep.exe` with the Swift
+runtime DLLs it needs into `dist\DesktopSheep-windows`, ready to zip.
+
 ## Known limitations
 
 - Window edges are re-read about twice a second, so a sheep on a fast-moving window may fall off.
