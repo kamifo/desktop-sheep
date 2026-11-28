@@ -42,7 +42,6 @@ jobs:
           $p = Start-Process dist/DesktopSheep-windows/DesktopSheep.exe -ArgumentList '--count', '3' -PassThru
           Start-Sleep -Seconds 8
           if ($p.HasExited) { throw "DesktopSheep exited early with code $($p.ExitCode)" }
-          $windows = (Get-Process -Id $p.Id).Threads.Count
           Write-Host "Still running after 8 s (pid $($p.Id))"
           Stop-Process -Id $p.Id
       - uses: actions/upload-artifact@v4
